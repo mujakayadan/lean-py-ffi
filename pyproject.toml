@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lean-py-ffi"
+version = "0.1.0"
+description = "Compile formally verified Lean 4 modules into native Python extensions with typed stubs, runtime boundary checks, and axiom audits."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+lean-py-ffi = "lean_py_ffi.cli:main"
+
+[project.entry-points.hatch]
+lean-py-ffi = "lean_py_ffi.hatch_hook"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+    "hypothesis>=6.130.0",
+    "ruff>=0.11.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lean_py_ffi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

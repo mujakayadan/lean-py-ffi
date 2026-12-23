@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Lean 4
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: examples/verified_ledger
+          build: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+
+      - name: Install Python dependencies
+        run: uv sync --locked
+
+      - name: Audit and build verified example
+        run: uv run lean-py-ffi -v check examples/verified_ledger/lean-py-ffi.toml
+
+      - name: Run pytest (unit, native FFI, differential Hypothesis, adversarial audit)
+        run: uv run pytest
+
+      - name: Lint
+        run: uv run ruff check src tests

@@ -1,0 +1,131 @@
+[project]
+name = "verified_ledger"
+lean_dir = "."
+lean_module = "VerifiedLedger"
+output_dir = "dist"
+
+[[exports]]
+name = "clamp_i64"
+c_symbol = "vl_clamp_i64"
+lean_decl = "VerifiedLedger.clampI64"
+proof = "VerifiedLedger.clampI64_bounds"
+params = [
+  { name = "x", type = "int64" },
+  { name = "lo", type = "int64" },
+  { name = "hi", type = "int64" },
+]
+returns = "int64"
+requires = ["lo <= hi"]
+
+[[exports]]
+name = "add_i64"
+c_symbol = "vl_add_i64"
+lean_decl = "VerifiedLedger.addI64"
+proof = "VerifiedLedger.addI64_exact"
+params = [
+  { name = "balance", type = "int64" },
+  { name = "delta", type = "int64" },
+]
+returns = "int64"
+requires = [
+  "balance >= 0",
+  "delta >= 0",
+  "balance + delta <= 9223372036854775807",
+]
+
+[[exports]]
+name = "triangle_u64"
+c_symbol = "vl_triangle_u64"
+lean_decl = "VerifiedLedger.triangleU64"
+proof = "VerifiedLedger.triangleU64_spec"
+params = [
+  { name = "n", type = "uint64" },
+]
+returns = "uint64"
+requires = ["n < 2147483648"]
+
+[[exports]]
+name = "within_cap"
+c_symbol = "vl_within_cap"
+lean_decl = "VerifiedLedger.withinCap"
+proof = "VerifiedLedger.withinCap_iff"
+params = [
+  { name = "amount", type = "int64" },
+  { name = "cap", type = "int64" },
+]
+returns = "bool"
+
+[[exports]]
+name = "format_receipt"
+c_symbol = "vl_format_receipt"
+lean_decl = "VerifiedLedger.formatReceipt"
+params = [
+  { name = "account", type = "str" },
+  { name = "amount", type = "int64" },
+]
+returns = "str"
+requires = ["len(account) > 0"]
+
+[[exports]]
+name = "reverse_bytes"
+c_symbol = "vl_reverse_bytes"
+lean_decl = "VerifiedLedger.reverseBytes"
+proof = "VerifiedLedger.reverseBytes_size"
+params = [
+  { name = "data", type = "bytes" },
+]
+returns = "bytes"
+
+[[exports]]
+name = "scale_u64_array"
+c_symbol = "vl_scale_u64_array"
+lean_decl = "VerifiedLedger.scaleU64Array"
+proof = "VerifiedLedger.scaleU64Array_size"
+params = [
+  { name = "xs", type = "array[uint64]" },
+  { name = "factor", type = "uint64" },
+]
+returns = "array[uint64]"
+
+[[exports]]
+name = "sum_i64_array"
+c_symbol = "vl_sum_i64_array"
+lean_decl = "VerifiedLedger.sumI64Array"
+proof = "VerifiedLedger.sumI64Array_empty"
+params = [
+  { name = "xs", type = "array[int64]" },
+]
+returns = "int64"
+
+[[exports]]
+name = "safe_div_i64"
+c_symbol = "vl_safe_div_i64"
+lean_decl = "VerifiedLedger.safeDivI64"
+proof = "VerifiedLedger.safeDivI64_zero"
+params = [
+  { name = "num", type = "int64" },
+  { name = "denom", type = "int64" },
+]
+returns = "option[int64]"
+
+[[exports]]
+name = "unwrap_or_i64"
+c_symbol = "vl_unwrap_or_i64"
+lean_decl = "VerifiedLedger.unwrapOrI64"
+proof = "VerifiedLedger.unwrapOrI64_none"
+params = [
+  { name = "opt", type = "option[int64]" },
+  { name = "fallback", type = "int64" },
+]
+returns = "int64"
+
+[[exports]]
+name = "checked_withdraw"
+c_symbol = "vl_checked_withdraw"
+lean_decl = "VerifiedLedger.checkedWithdraw"
+proof = "VerifiedLedger.checkedWithdraw_ok_bounds"
+params = [
+  { name = "balance", type = "int64" },
+  { name = "amount", type = "int64" },
+]
+returns = "except[str, int64]"
