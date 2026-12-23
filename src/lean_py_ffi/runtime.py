@@ -239,6 +239,22 @@ def _ctypes_ret_type(ffi_type: FfiType) -> Any:
     return ctypes.c_void_p
 
 
+def _preload_posix_lean_runtime(dll_dirs: tuple[Path, ...]) -> list[ctypes.CDLL]:
+    """Preload Lean's shared runtime with RTLD_GLOBAL on POSIX so dlopen resolves libleanshared."""
+    ext = ".dylib" if sys.platform == "darwin" else ".so"
+    names = (f"libleanshared_1{ext}", f"libleanshared{ext}")
+    loaded: list[ctypes.CDLL] = []
+    seen: set[str] = set()
+    for name in names:
+        for directory in dll_dirs:
+            candidate = directory / name
+            if candidate.is_file() and name not in seen:
+                loaded.append(ctypes.CDLL(str(candidate), mode=ctypes.RTLD_GLOBAL))
+                seen.add(name)
+                break
+    return loaded
+
+
 class VerifiedLibrary:
     """Loaded native Lean 4 shared library with boundary contract enforcement."""
 
@@ -253,10 +269,13 @@ class VerifiedLibrary:
             raise FileNotFoundError(f"Shared library not found: {self.lib_path}")
 
         self._dll_handles: list[Any] = []
+        self._preloaded_libs: list[ctypes.CDLL] = []
         if sys.platform == "win32":
             for directory in (self.lib_path.parent, *dll_dirs):
                 if directory.is_dir():
                     self._dll_handles.append(os.add_dll_directory(str(directory)))
+        else:
+            self._preloaded_libs = _preload_posix_lean_runtime((self.lib_path.parent, *dll_dirs))
 
         self._cdll = ctypes.CDLL(str(self.lib_path))
 
