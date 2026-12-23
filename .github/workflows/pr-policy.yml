@@ -1,0 +1,32 @@
+name: PR Policy
+
+on:
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-policy:
+    name: pr-policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch policy
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$BASE_REF" = "main" ]; then
+            case "$HEAD_REF" in
+              dev|dependabot/*)
+                echo "Allowed promotion to main from $HEAD_REF"
+                ;;
+              *)
+                echo "::error::Only dev or dependabot/* may merge into main (got $HEAD_REF)"
+                exit 1
+                ;;
+            esac
+          else
+            echo "Allowed PR into $BASE_REF from $HEAD_REF"
+          fi
